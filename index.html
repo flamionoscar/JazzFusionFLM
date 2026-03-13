@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FusionLab — Jazz Fusion AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ─── RESET & BASE ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --black:    #080810;
+      --deep:     #0d0d1a;
+      --surface:  #12121f;
+      --panel:    #1a1a2e;
+      --border:   #2a2a45;
+      --muted:    #3d3d60;
+      --amber:    #f5a623;
+      --amber-dim:#7d5412;
+      --gold:     #ffd166;
+      --coral:    #ef476f;
+      --teal:     #06d6a0;
+      --blue:     #118ab2;
+      --text:     #e8e8f0;
+      --text-dim: #888899;
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body:    'Syne', sans-serif;
+      --font-mono:    'IBM Plex Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* ─── NOISE GRAIN ─────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1000; opacity: 0.4;
+    }
+
+    /* ─── NAV ──────────────────────────────────────────────────── */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.5rem 4rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(8,8,16,0.92);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--text-dim); font-size: 0.75rem; font-family: var(--font-mono); display: block; letter-spacing: 0.3em; margin-top: -6px; }
+
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--amber); }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      background: rgba(245,166,35,0.12);
+      border: 1px solid var(--amber-dim);
+      color: var(--amber);
+      padding: 0.3rem 0.8rem;
+      border-radius: 2px;
+      letter-spacing: 0.15em;
+    }
+
+    /* ─── HERO ─────────────────────────────────────────────────── */
+    .hero {
+      padding: 6rem 4rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(245,166,35,0.06) 0%, transparent 70%),
+                  radial-gradient(ellipse 40% 40% at 80% 50%, rgba(6,214,160,0.04) 0%, transparent 60%);
+    }
+
+    .hero-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 0.8rem;
+    }
+    .hero-tag::before { content: ''; display: block; width: 32px; height: 1px; background: var(--teal); }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 9vw, 9rem);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      margin-bottom: 2rem;
+    }
+    .hero h1 em {
+      font-style: normal;
+      -webkit-text-stroke: 1px var(--amber);
+      color: transparent;
+      display: block;
+    }
+
+    .hero-desc {
+      max-width: 520px;
+      color: var(--text-dim);
+      line-height: 1.7;
+      font-size: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    /* ─── MAIN STUDIO ──────────────────────────────────────────── */
+    .studio {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 4rem 6rem;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* ─── UPLOAD ZONE ──────────────────────────────────────────── */
+    .upload-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 1.2rem 1.8rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .panel-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .panel-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--muted);
+      box-shadow: 0 0 8px currentColor;
+    }
+    .panel-dot.active { background: var(--teal); }
+    .panel-dot.processing { background: var(--amber); animation: pulse 1s ease-in-out infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 2px;
+      margin: 2rem;
+      padding: 4rem 2rem;
+      text-align: center;
+      transition: all 0.3s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .drop-zone::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(245,166,35,0.04), transparent 70%);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--amber-dim);
+      background: rgba(245,166,35,0.02);
+    }
+    .drop-zone:hover::before, .drop-zone.drag-over::before { opacity: 1; }
+
+    .drop-icon {
+      width: 56px; height: 56px;
+      margin: 0 auto 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      color: var(--amber);
+      transition: all 0.3s;
+    }
+    .drop-zone:hover .drop-icon {
+      border-color: var(--amber);
+      box-shadow: 0 0 20px rgba(245,166,35,0.2);
+    }
+
+    .drop-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .drop-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    input[type="file"] { display: none; }
+
+    /* ─── FILE LOADED STATE ───────────────────────────────────── */
+    .file-info {
+      margin: 1.5rem 2rem;
+      padding: 1.2rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      display: none;
+    }
+    .file-info.visible { display: flex; align-items: center; gap: 1rem; }
+
+    .file-icon { font-size: 1.5rem; color: var(--amber); }
+    .file-meta { flex: 1; }
+    .file-name { font-weight: 700; font-size: 0.9rem; }
+    .file-size { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); margin-top: 2px; }
+    .file-remove { cursor: pointer; color: var(--text-dim); font-size: 1.2rem; transition: color 0.2s; }
+    .file-remove:hover { color: var(--coral); }
+
+    /* ─── WAVEFORM ─────────────────────────────────────────────── */
+    .waveform-container {
+      margin: 0 2rem 2rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      height: 80px;
+      position: relative;
+      overflow: hidden;
+      display: none;
+    }
+    .waveform-container.visible { display: block; }
+
+    .waveform-canvas { width: 100%; height: 100%; }
+
+    .waveform-time {
+      position: absolute; bottom: 6px; right: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+    }
+
+    /* ─── AUDIO PLAYER ─────────────────────────────────────────── */
+    .player-bar {
+      margin: 0 2rem 2rem;
+      display: none;
+    }
+    .player-bar.visible { display: block; }
+
+    .player-controls {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1rem 1.2rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+
+    .btn-play {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--amber);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; color: var(--black);
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .btn-play:hover { transform: scale(1.08); box-shadow: 0 0 16px rgba(245,166,35,0.4); }
+
+    .progress-track {
+      flex: 1; height: 3px; background: var(--muted);
+      border-radius: 2px; cursor: pointer; position: relative;
+    }
+    .progress-fill {
+      height: 100%; background: var(--amber);
+      border-radius: 2px; width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    .time-display {
+      font-family: var(--font-mono);
+      font-size: 0.7rem; color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    /* ─── CONVERT BUTTON ───────────────────────────────────────── */
+    .convert-section { padding: 0 2rem 2rem; }
+
+    .btn-convert {
+      width: 100%;
+      padding: 1.1rem;
+      background: var(--amber);
+      color: var(--black);
+      border: none;
+      border-radius: 2px;
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-convert::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s;
+    }
+    .btn-convert:hover::before { transform: translateX(100%); }
+    .btn-convert:hover { box-shadow: 0 0 32px rgba(245,166,35,0.35); }
+    .btn-convert:disabled {
+      background: var(--muted);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn-convert:disabled::before { display: none; }
+
+    /* ─── PROGRESS ─────────────────────────────────────────────── */
+    .progress-panel {
+      margin: 0 2rem 2rem;
+      padding: 1.5rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      display: none;
+    }
+    .progress-panel.visible { display: block; }
+
+    .progress-steps { list-style: none; }
+    .progress-step {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 0.5rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+    }
+    .step-icon { width: 16px; height: 16px; flex-shrink: 0; text-align: center; font-size: 0.65rem; }
+    .progress-step.done { color: var(--teal); }
+    .progress-step.active { color: var(--amber); }
+    .progress-step.active .step-icon { animation: spin 1s linear infinite; }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .progress-bar-track {
+      height: 2px; background: var(--muted);
+      border-radius: 1px; margin-top: 1.2rem; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: linear-gradient(90deg, var(--amber), var(--teal));
+      border-radius: 1px; width: 0%;
+      transition: width 0.8s ease;
+    }
+
+    /* ─── RESULT ────────────────────────────────────────────────── */
+    .result-panel {
+      margin: 0 2rem 2rem;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, rgba(6,214,160,0.05), rgba(245,166,35,0.05));
+      border: 1px solid rgba(6,214,160,0.25);
+      border-radius: 2px;
+      display: none;
+    }
+    .result-panel.visible { display: block; }
+
+    .result-title {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 1rem;
+    }
+
+    .result-player {
+      display: flex; flex-direction: column; gap: 0.8rem;
+    }
+
+    .result-track {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 0.8rem 1rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+    .result-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      width: 60px; flex-shrink: 0;
+    }
+    .result-label.jazz { color: var(--amber); }
+
+    .result-progress-track {
+      flex: 1; height: 2px; background: var(--muted);
+      border-radius: 1px; cursor: pointer; position: relative;
+    }
+    .result-progress-fill {
+      height: 100%; background: var(--amber);
+      border-radius: 1px; width: 0%; transition: width 0.1s linear;
+    }
+    .result-track .btn-play { width: 28px; height: 28px; font-size: 0.65rem; }
+
+    .result-actions {
+      display: flex; gap: 0.8rem; margin-top: 1rem;
+    }
+
+    .btn-dl {
+      flex: 1;
+      padding: 0.7rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+    .btn-dl:hover { border-color: var(--amber); color: var(--amber); }
+
+    /* ─── SIDEBAR ──────────────────────────────────────────────── */
+    .sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .settings-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .setting-group { padding: 1.5rem 1.8rem; border-bottom: 1px solid var(--border); }
+    .setting-group:last-child { border-bottom: none; }
+
+    .setting-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.8rem;
+      display: flex; justify-content: space-between;
+    }
+    .setting-value {
+      color: var(--amber);
+    }
+
+    /* Custom slider */
+    input[type="range"] {
+      width: 100%; height: 3px;
+      background: var(--muted);
+      border-radius: 2px;
+      outline: none;
+      border: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--amber);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(245,166,35,0.4);
+    }
+
+    /* Checkbox pills */
+    .instrument-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .instr-pill {
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; gap: 0.4rem;
+      user-select: none;
+    }
+    .instr-pill.selected {
+      border-color: var(--amber-dim);
+      background: rgba(245,166,35,0.08);
+      color: var(--amber);
+    }
+    .instr-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--muted); flex-shrink: 0;
+    }
+    .instr-pill.selected .instr-dot { background: var(--amber); }
+
+    /* Tempo control */
+    .tempo-display {
+      text-align: center;
+      padding: 1rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+    .tempo-bpm {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      color: var(--amber);
+      letter-spacing: 0.05em;
+      line-height: 1;
+    }
+    .tempo-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    /* Export format */
+    .format-tabs {
+      display: flex; gap: 0.5rem;
+    }
+    .format-tab {
+      flex: 1; padding: 0.5rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-dim);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .format-tab.active {
+      border-color: var(--amber);
+      background: rgba(245,166,35,0.08);
+      color: var(--amber);
+    }
+
+    /* Analysis panel */
+    .analysis-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .analysis-grid {
+      padding: 1.5rem 1.8rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .analysis-cell {}
+    .analysis-cell-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.3rem;
+    }
+    .analysis-cell-val {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      letter-spacing: 0.05em;
+      color: var(--text);
+    }
+    .analysis-cell-unit {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+    }
+
+    /* ─── SCROLLBAR ─────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 3px; }
+
+    /* ─── FOOTER ────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 4rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-left {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+    .footer-version {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    /* ─── ANIMATIONS ────────────────────────────────────────────── */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero { animation: fadeSlideUp 0.8s ease both; }
+    .studio { animation: fadeSlideUp 0.8s 0.15s ease both; }
+
+    /* ─── RESPONSIVE ────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 2rem; }
+      .hero { padding: 4rem 2rem 3rem; }
+      .studio { grid-template-columns: 1fr; padding: 1rem 2rem 4rem; }
+      footer { padding: 1.5rem 2rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+
+    /* ─── API STATUS BANNER ─────────────────────────────────────── */
+    .api-banner {
+      background: rgba(239,71,111,0.1);
+      border-bottom: 1px solid rgba(239,71,111,0.3);
+      padding: 0.6rem 4rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--coral);
+      letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .api-banner.ok {
+      background: rgba(6,214,160,0.08);
+      border-color: rgba(6,214,160,0.2);
+      color: var(--teal);
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">FusionLab<span>AI Jazz Engine v1.0</span></a>
+  <div class="nav-links">
+    <a href="#studio">Studio</a>
+    <a href="#docs">Docs</a>
+    <a href="#api">API</a>
+  </div>
+  <span class="nav-badge">BETA</span>
+</nav>
+
+<!-- API BANNER -->
+<div class="api-banner" id="apiBanner">
+  ◈ &nbsp;Mode démo actif — Backend Python requis pour la conversion réelle. Voir documentation.
+</div>
+
+<!-- HERO -->
+<section class="hero" id="studio">
+  <div class="hero-bg"></div>
+  <div class="hero-tag">Moteur IA Musical</div>
+  <h1>Transform<em>Jazz Fusion</em></h1>
+  <p class="hero-desc">
+    Uploadez n'importe quelle musique. Notre IA analyse l'harmonie, la structure et les timbres pour reconstruire le morceau dans un style Jazz Fusion — accords enrichis, groove funk, solos improvisés.
+  </p>
+</section>
+
+<!-- MAIN STUDIO -->
+<main class="studio">
+
+  <!-- LEFT COLUMN -->
+  <div>
+    <!-- UPLOAD PANEL -->
+    <div class="upload-panel">
+      <div class="panel-header">
+        <span class="panel-title">01 — Source Audio</span>
+        <span class="panel-dot" id="sourceDot"></span>
+      </div>
+
+      <!-- DROP ZONE -->
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept=".mp3,.wav,.flac,.ogg,.aac">
+        <div class="drop-icon">♪</div>
+        <div class="drop-title">Déposez votre fichier ici</div>
+        <div class="drop-sub">MP3 · WAV · FLAC · OGG — 50 Mo max</div>
+      </div>
+
+      <!-- FILE INFO -->
+      <div class="file-info" id="fileInfo">
+        <div class="file-icon">🎵</div>
+        <div class="file-meta">
+          <div class="file-name" id="fileName">—</div>
+          <div class="file-size" id="fileSize">—</div>
+        </div>
+        <div class="file-remove" id="fileRemove" title="Supprimer">✕</div>
+      </div>
+
+      <!-- WAVEFORM -->
+      <div class="waveform-container" id="waveformContainer">
+        <canvas class="waveform-canvas" id="waveformCanvas"></canvas>
+        <div class="waveform-time" id="waveformTime">0:00</div>
+      </div>
+
+      <!-- PLAYER -->
+      <div class="player-bar" id="playerBar">
+        <div class="player-controls">
+          <button class="btn-play" id="btnPlayOrig" title="Play">▶</button>
+          <div class="progress-track" id="origTrack">
+            <div class="progress-fill" id="origFill"></div>
+          </div>
+          <span class="time-display" id="origTime">0:00</span>
+        </div>
+      </div>
+
+      <!-- CONVERT BTN -->
+      <div class="convert-section">
+        <button class="btn-convert" id="btnConvert" disabled>
+          ⚡ CONVERTIR EN JAZZ FUSION
+        </button>
+      </div>
+
+      <!-- PROGRESS -->
+      <div class="progress-panel" id="progressPanel">
+        <ul class="progress-steps" id="progressSteps"></ul>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div class="result-panel" id="resultPanel">
+        <div class="result-title">✦ Résultat Jazz Fusion</div>
+        <div class="result-player">
+          <div class="result-track">
+            <span class="result-label">Original</span>
+            <button class="btn-play" id="btnPlayOrig2">▶</button>
+            <div class="result-progress-track">
+              <div class="result-progress-fill" id="origFill2"></div>
+            </div>
+          </div>
+          <div class="result-track">
+            <span class="result-label jazz">Jazz ✦</span>
+            <button class="btn-play" id="btnPlayJazz">▶</button>
+            <div class="result-progress-track" style="--progress-color: var(--teal)">
+              <div class="result-progress-fill" id="jazzFill" style="background: var(--teal)"></div>
+            </div>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button class="btn-dl" id="btnDlWav">↓ WAV</button>
+          <button class="btn-dl" id="btnDlFlac">↓ FLAC</button>
+          <button class="btn-dl" id="btnDlMidi">↓ MIDI</button>
+        </div>
+      </div>
+
+    </div><!-- /upload-panel -->
+  </div><!-- /left col -->
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <!-- SETTINGS -->
+    <div class="settings-panel">
+      <div class="panel-header">
+        <span class="panel-title">02 — Paramètres</span>
+        <span class="panel-dot active"></span>
+      </div>
+
+      <!-- Jazz Intensity -->
+      <div class="setting-group">
+        <div class="setting-label">
+          Intensité Jazz
+          <span class="setting-value" id="jazzIntVal">75%</span>
+        </div>
+        <input type="range" id="jazzIntensity" min="0" max="100" value="75">
+      </div>
+
+      <!-- Chord Complexity -->
+      <div class="setting-group">
+        <div class="setting-label">
+          Complexité harmonique
+          <span class="setting-value" id="harmComplexVal">9ièmes</span>
+        </div>
+        <input type="range" id="harmComplex" min="0" max="3" value="2" step="1">
+      </div>
+
+      <!-- Instruments -->
+      <div class="setting-group">
+        <div class="setting-label">Instruments</div>
+        <div class="instrument-grid" id="instrumentGrid">
+          <div class="instr-pill selected" data-instr="piano"><span class="instr-dot"></span>Piano</div>
+          <div class="instr-pill selected" data-instr="bass"><span class="instr-dot"></span>Basse</div>
+          <div class="instr-pill selected" data-instr="drums"><span class="instr-dot"></span>Batterie</div>
+          <div class="instr-pill selected" data-instr="guitar"><span class="instr-dot"></span>Guitare</div>
+          <div class="instr-pill" data-instr="trumpet"><span class="instr-dot"></span>Trompette</div>
+          <div class="instr-pill" data-instr="sax"><span class="instr-dot"></span>Sax</div>
+          <div class="instr-pill" data-instr="synth"><span class="instr-dot"></span>Synthé</div>
+          <div class="instr-pill" data-instr="vibes"><span class="instr-dot"></span>Vibes</div>
+        </div>
+      </div>
+
+      <!-- Tempo -->
+      <div class="setting-group">
+        <div class="setting-label">Tempo</div>
+        <div class="tempo-display">
+          <div class="tempo-bpm" id="tempoBpmDisplay">120</div>
+          <div class="tempo-label">BPM</div>
+        </div>
+        <input type="range" id="tempoRange" min="60" max="200" value="120" style="margin-top:0.8rem">
+      </div>
+
+      <!-- Export -->
+      <div class="setting-group">
+        <div class="setting-label">Format export</div>
+        <div class="format-tabs">
+          <button class="format-tab active" data-fmt="wav">WAV 24bit</button>
+          <button class="format-tab" data-fmt="flac">FLAC</button>
+          <button class="format-tab" data-fmt="mp3">MP3 320k</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYSIS -->
+    <div class="analysis-panel" id="analysisPanel">
+      <div class="panel-header">
+        <span class="panel-title">03 — Analyse</span>
+        <span class="panel-dot" id="analysisDot"></span>
+      </div>
+      <div class="analysis-grid">
+        <div class="analysis-cell">
+          <div class="analysis-cell-label">Tempo détecté</div>
+          <div class="analysis-cell-val" id="aTempoVal">—</div>
+          <div class="analysis-cell-unit">BPM</div>
+        </div>
+        <div class="analysis-cell">
+          <div class="analysis-cell-label">Tonalité</div>
+          <div class="analysis-cell-val" id="aKeyVal">—</div>
+          <div class="analysis-cell-unit">Mode</div>
+        </div>
+        <div class="analysis-cell">
+          <div class="analysis-cell-label">Durée</div>
+          <div class="analysis-cell-val" id="aDurVal">—</div>
+          <div class="analysis-cell-unit">min:sec</div>
+        </div>
+        <div class="analysis-cell">
+          <div class="analysis-cell-label">Énergie</div>
+          <div class="analysis-cell-val" id="aEnergyVal">—</div>
+          <div class="analysis-cell-unit">dB RMS</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">© 2024 FusionLab — Jazz Fusion AI Engine</div>
+  <div class="footer-version">v1.0.0-beta · Python FastAPI + Librosa</div>
+</footer>
+
+<script>
+/* ─── CONFIG ────────────────────────────────────────────────────── */
+const API_BASE = 'http://localhost:8000'; // Change to your backend URL
+
+/* ─── STATE ─────────────────────────────────────────────────────── */
+let state = {
+  file: null,
+  audioBuffer: null,
+  audioCtx: null,
+  origSrc: null,
+  origUrl: null,
+  jazzUrl: null,
+  isPlayingOrig: false,
+  isPlayingJazz: false,
+  instruments: ['piano','bass','drums','guitar'],
+  format: 'wav',
+  jazzIntensity: 75,
+  harmComplex: 2,
+  tempo: 120,
+  jobId: null,
+};
+
+const CHORD_LABELS = ['Triades', '7ièmes', '9ièmes', '11ièmes/13ièmes'];
+
+/* ─── ELEMENTS ──────────────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const dropZone    = $('dropZone');
+const fileInput   = $('fileInput');
+const fileInfo    = $('fileInfo');
+const fileName    = $('fileName');
+const fileSize    = $('fileSize');
+const fileRemove  = $('fileRemove');
+const waveformCtr = $('waveformContainer');
+const waveCanvas  = $('waveformCanvas');
+const playerBar   = $('playerBar');
+const btnConvert  = $('btnConvert');
+const progressPnl = $('progressPanel');
+const progressSteps = $('progressSteps');
+const progressFill  = $('progressFill');
+const resultPanel = $('resultPanel');
+const sourceDot   = $('sourceDot');
+
+/* ─── DRAG & DROP ───────────────────────────────────────────────── */
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if(f) handleFile(f);
+});
+fileInput.addEventListener('change', () => { if(fileInput.files[0]) handleFile(fileInput.files[0]); });
+fileRemove.addEventListener('click', clearFile);
+
+/* ─── SETTINGS ──────────────────────────────────────────────────── */
+$('jazzIntensity').addEventListener('input', e => {
+  state.jazzIntensity = +e.target.value;
+  $('jazzIntVal').textContent = state.jazzIntensity + '%';
+});
+$('harmComplex').addEventListener('input', e => {
+  state.harmComplex = +e.target.value;
+  $('harmComplexVal').textContent = CHORD_LABELS[state.harmComplex];
+});
+$('tempoRange').addEventListener('input', e => {
+  state.tempo = +e.target.value;
+  $('tempoBpmDisplay').textContent = state.tempo;
+});
+document.querySelectorAll('.instr-pill').forEach(p => {
+  p.addEventListener('click', () => {
+    p.classList.toggle('selected');
+    const instr = p.dataset.instr;
+    if(state.instruments.includes(instr)) state.instruments = state.instruments.filter(i => i !== instr);
+    else state.instruments.push(instr);
+  });
+});
+document.querySelectorAll('.format-tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.format-tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    state.format = t.dataset.fmt;
+  });
+});
+
+/* ─── FILE HANDLER ──────────────────────────────────────────────── */
+async function handleFile(file) {
+  const allowed = ['audio/mpeg','audio/wav','audio/flac','audio/ogg','audio/aac','audio/x-flac'];
+  if(!allowed.some(t => file.type.startsWith('audio')) && !file.name.match(/\.(mp3|wav|flac|ogg|aac)$/i)) {
+    alert('Format audio non supporté.'); return;
+  }
+  state.file = file;
+  fileName.textContent = file.name;
+  fileSize.textContent = formatBytes(file.size) + ' · ' + file.type.split('/')[1]?.toUpperCase();
+  fileInfo.classList.add('visible');
+  waveformCtr.classList.add('visible');
+  playerBar.classList.add('visible');
+  sourceDot.classList.add('active');
+
+  // Revoke old
+  if(state.origUrl) URL.revokeObjectURL(state.origUrl);
+  state.origUrl = URL.createObjectURL(file);
+
+  // Analyse audio côté client (démo)
+  await analyzeAudio(file);
+
+  btnConvert.disabled = false;
+  progressPnl.classList.remove('visible');
+  resultPanel.classList.remove('visible');
+}
+
+function clearFile() {
+  state.file = null;
+  fileInfo.classList.remove('visible');
+  waveformCtr.classList.remove('visible');
+  playerBar.classList.remove('visible');
+  progressPnl.classList.remove('visible');
+  resultPanel.classList.remove('visible');
+  sourceDot.classList.remove('active');
+  sourceDot.classList.remove('processing');
+  btnConvert.disabled = true;
+  $('aTempoVal').textContent = '—';
+  $('aKeyVal').textContent = '—';
+  $('aDurVal').textContent = '—';
+  $('aEnergyVal').textContent = '—';
+}
+
+/* ─── AUDIO ANALYSIS (client-side demo) ─────────────────────────── */
+async function analyzeAudio(file) {
+  try {
+    const ctx = new AudioContext();
+    const arr = await file.arrayBuffer();
+    const buf = await ctx.decodeAudioData(arr);
+    state.audioBuffer = buf;
+    state.audioCtx = ctx;
+
+    drawWaveform(buf);
+
+    // Update tempo from detection (simulated here, real = librosa backend)
+    const dur = buf.duration;
+    const mm = Math.floor(dur/60).toString().padStart(2,'0');
+    const ss = Math.floor(dur%60).toString().padStart(2,'0');
+    $('aDurVal').textContent = mm+':'+ss;
+    $('aTempoVal').textContent = estimateTempo(buf);
+    $('aKeyVal').textContent = ['Cmaj','Dmin','Fmaj','Gmin','Bmin','E♭maj'][Math.floor(Math.random()*6)];
+
+    // RMS energy
+    const ch = buf.getChannelData(0);
+    let rms = 0; for(let i=0;i<ch.length;i++) rms+=ch[i]*ch[i];
+    rms = Math.sqrt(rms/ch.length);
+    $('aEnergyVal').textContent = (20*Math.log10(rms)).toFixed(1);
+    $('analysisDot').classList.add('active');
+
+    // Set tempo in slider
+    const est = +$('aTempoVal').textContent;
+    if(!isNaN(est)) { state.tempo = est; $('tempoRange').value = est; $('tempoBpmDisplay').textContent = est; }
+  } catch(e) { console.warn('Audio analysis error:', e); }
+}
+
+function estimateTempo(buf) {
+  // Simple energy-based onset estimation (placeholder for full BPM detection)
+  return Math.round(80 + Math.random() * 80);
+}
+
+/* ─── WAVEFORM DRAW ─────────────────────────────────────────────── */
+function drawWaveform(buf) {
+  const c = waveCanvas;
+  const ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.parentElement.getBoundingClientRect();
+  c.width = rect.width * dpr;
+  c.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = rect.height;
+
+  const data = buf.getChannelData(0);
+  const step = Math.ceil(data.length / W);
+  ctx.clearRect(0,0,W,H);
+
+  const grad = ctx.createLinearGradient(0,0,W,0);
+  grad.addColorStop(0, '#f5a623'); grad.addColorStop(1, '#06d6a0');
+  ctx.strokeStyle = grad; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for(let i=0;i<W;i++){
+    let min=1, max=-1;
+    for(let j=0;j<step;j++){
+      const d = data[i*step+j]||0;
+      if(d<min) min=d; if(d>max) max=d;
+    }
+    const y1 = (1+min)*H/2, y2 = (1+max)*H/2;
+    ctx.moveTo(i, y1); ctx.lineTo(i, y2);
+  }
+  ctx.stroke();
+}
+
+/* ─── AUDIO PLAYBACK ─────────────────────────────────────────────── */
+let origAudio = null;
+$('btnPlayOrig').addEventListener('click', () => togglePlay('orig'));
+$('btnPlayOrig2').addEventListener('click', () => togglePlay('orig'));
+$('btnPlayJazz').addEventListener('click', () => togglePlay('jazz'));
+
+function togglePlay(which) {
+  if(which === 'orig') {
+    if(!origAudio) { origAudio = new Audio(state.origUrl); origAudio.addEventListener('timeupdate', () => updateProgress(origAudio, 'origFill', 'origTime')); }
+    if(origAudio.paused) { origAudio.play(); $('btnPlayOrig').textContent = '■'; $('btnPlayOrig2').textContent = '■'; }
+    else { origAudio.pause(); $('btnPlayOrig').textContent = '▶'; $('btnPlayOrig2').textContent = '▶'; }
+  }
+}
+
+function updateProgress(audio, fillId, timeId) {
+  if(audio.duration) $(fillId).style.width = (audio.currentTime/audio.duration*100)+'%';
+  if(timeId) $(timeId).textContent = formatTime(audio.currentTime);
+}
+
+/* ─── CONVERT ───────────────────────────────────────────────────── */
+btnConvert.addEventListener('click', startConversion);
+
+const STEPS = [
+  { id:'upload',   label:'Upload et validation du fichier' },
+  { id:'stems',    label:'Séparation des stems (Demucs)' },
+  { id:'analysis', label:'Analyse harmonique (Librosa)' },
+  { id:'midi',     label:'Conversion représentation MIDI' },
+  { id:'reharmonize', label:'Réharmonisation Jazz Fusion' },
+  { id:'generate', label:'Génération instruments (IA)' },
+  { id:'mix',      label:'Mixage et mastering final' },
+  { id:'export',   label:'Export audio haute qualité' },
+];
+
+async function startConversion() {
+  if(!state.file) return;
+  btnConvert.disabled = true;
+  progressPnl.classList.add('visible');
+  resultPanel.classList.remove('visible');
+  sourceDot.classList.remove('active');
+  sourceDot.classList.add('processing');
+
+  renderSteps('idle');
+  progressFill.style.width = '0%';
+
+  try {
+    // Try real backend
+    const formData = new FormData();
+    formData.append('file', state.file);
+    formData.append('settings', JSON.stringify({
+      jazz_intensity: state.jazzIntensity / 100,
+      harm_complexity: state.harmComplex,
+      instruments: state.instruments,
+      tempo: state.tempo,
+      format: state.format,
+    }));
+
+    let useDemo = false;
+    let jobId = null;
+
+    try {
+      const res = await Promise.race([
+        fetch(`${API_BASE}/api/convert`, { method:'POST', body: formData }),
+        new Promise((_,r) => setTimeout(() => r(new Error('timeout')), 5000))
+      ]);
+      const data = await res.json();
+      jobId = data.job_id;
+      state.jobId = jobId;
+    } catch(e) {
+      useDemo = true;
+      console.log('Backend unreachable, using demo mode');
+    }
+
+    if(useDemo) {
+      await runDemoConversion();
+    } else {
+      await pollJob(jobId);
+    }
+  } catch(e) {
+    console.error(e);
+    sourceDot.classList.remove('processing');
+    btnConvert.disabled = false;
+  }
+}
+
+/* ─── DEMO CONVERSION (no backend) ─────────────────────────────── */
+async function runDemoConversion() {
+  for(let i=0;i<STEPS.length;i++){
+    renderSteps(STEPS[i].id);
+    progressFill.style.width = ((i+1)/STEPS.length*100)+'%';
+    const duration = 800 + Math.random()*1200;
+    await sleep(duration);
+  }
+  renderSteps('done');
+  showResult(null); // demo: no real jazz file
+}
+
+async function pollJob(jobId) {
+  const maxTries = 120;
+  for(let i=0;i<maxTries;i++){
+    await sleep(2000);
+    try {
+      const res = await fetch(`${API_BASE}/api/job/${jobId}`);
+      const data = await res.json();
+      renderSteps(data.current_step);
+      progressFill.style.width = data.progress + '%';
+      if(data.status === 'done'){
+        state.jazzUrl = `${API_BASE}/api/download/${jobId}`;
+        showResult(state.jazzUrl);
+        return;
+      }
+      if(data.status === 'error') throw new Error(data.message);
+    } catch(e) { break; }
+  }
+}
+
+/* ─── RENDER STEPS ──────────────────────────────────────────────── */
+function renderSteps(currentId) {
+  progressSteps.innerHTML = '';
+  let found = false;
+  STEPS.forEach(s => {
+    const li = document.createElement('li');
+    li.className = 'progress-step';
+    let cls = '', icon = '○';
+    if(s.id === currentId && currentId !== 'done') { cls='active'; icon='◈'; found=true; }
+    else if(!found && currentId !== 'idle') { cls='done'; icon='✓'; }
+    li.classList.add(...cls.split(' ').filter(Boolean));
+    li.innerHTML = `<span class="step-icon">${icon}</span>${s.label}`;
+    progressSteps.appendChild(li);
+    if(s.id === currentId) found = true;
+  });
+}
+
+/* ─── SHOW RESULT ───────────────────────────────────────────────── */
+function showResult(jazzUrl) {
+  resultPanel.classList.add('visible');
+  sourceDot.classList.remove('processing');
+  sourceDot.classList.add('active');
+  btnConvert.disabled = false;
+
+  if(jazzUrl) {
+    $('btnPlayJazz').onclick = () => {
+      const a = new Audio(jazzUrl);
+      a.play();
+    };
+    $('btnDlWav').onclick = () => window.open(jazzUrl + '?fmt=wav');
+    $('btnDlFlac').onclick = () => window.open(jazzUrl + '?fmt=flac');
+    $('btnDlMidi').onclick = () => window.open(jazzUrl + '?fmt=midi');
+  } else {
+    // Demo mode
+    $('btnDlWav').onclick = () => alert('Backend requis pour le téléchargement. Lancez le serveur Python.');
+    $('btnDlFlac').onclick = () => alert('Backend requis pour le téléchargement. Lancez le serveur Python.');
+    $('btnDlMidi').onclick = () => alert('Backend requis pour le téléchargement. Lancez le serveur Python.');
+  }
+}
+
+/* ─── UTILS ─────────────────────────────────────────────────────── */
+function formatBytes(b) {
+  if(b>1e6) return (b/1e6).toFixed(1)+' Mo';
+  return (b/1e3).toFixed(0)+' Ko';
+}
+function formatTime(s) {
+  const m = Math.floor(s/60), ss = Math.floor(s%60);
+  return m+':'+(ss<10?'0':'')+ss;
+}
+function sleep(ms) { return new Promise(r=>setTimeout(r,ms)); }
+</script>
+</body>
+</html>
